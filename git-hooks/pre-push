@@ -1,0 +1,39 @@
+#!/bin/sh
+# Pre-push guard. Blocks pushes to main or master, so agents work on branches and merge
+# through pull requests. Enable it for every repository on this machine:
+#   git config --global core.hooksPath /path/to/shared-agent-rules/git-hooks
+# Override once:      ALLOW_MAIN_PUSH=1 git push ...
+# Allow a repository: add its absolute path to git-hooks/allow-main-push (one per line).
+
+top=$(git rev-parse --show-toplevel 2>/dev/null)
+allow_file="$(cd "$(dirname "$0")" && pwd)/allow-main-push"
+
+# Run the repository's own pre-push hook too, if it has one (core.hooksPath bypasses .git/hooks).
+local_hook="$(git rev-parse --git-common-dir 2>/dev/null)/hooks/pre-push"
+stdin_copy=$(cat)
+if [ -x "$local_hook" ]; then
+  printf '%s\n' "$stdin_copy" | "$local_hook" "$@" || exit $?
+fi
+
+[ "${ALLOW_MAIN_PUSH:-0}" = "1" ] && exit 0
+if [ -n "$top" ] && [ -f "$allow_file" ] && grep -Fxq "$top" "$allow_file"; then
+  exit 0
+fi
+
+blocked=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo "pre-push guard: refusing to push to ${remote_ref#refs/heads/} in ${top:-this repository}." >&2
+      blocked=1 ;;
+  esac
+done <<EOF2
+$stdin_copy
+EOF2
+
+if [ "$blocked" = 1 ]; then
+  echo "Push a branch and open a pull request instead." >&2
+  echo "If the owner approved this push: ALLOW_MAIN_PUSH=1 git push ..." >&2
+  exit 1
+fi
+exit 0

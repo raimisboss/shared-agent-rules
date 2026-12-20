@@ -1,0 +1,13 @@
+{
+  "description": "Repositories that receive the shared rules. Edit shared/*.md, then run: node scripts/sync.mjs --write",
+  "repos": [
+    {
+      "repo": "example-org/web-app",
+      "blocks": ["common", "how-to-work"]
+    },
+    {
+      "repo": "example-org/cli-tool",
+      "blocks": ["common", "how-to-work", "changelog-releases"]
+    }
+  ]
+}
