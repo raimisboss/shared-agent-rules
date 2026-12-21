@@ -83,4 +83,7 @@ test("the pre-push hook blocks main and master and allows other branches", { ski
   assert.equal(push("refs/heads/master"), 1);
   assert.equal(push("refs/heads/feature"), 0);
   assert.equal(push("refs/heads/main", { ALLOW_MAIN_PUSH: "1" }), 0);
+  const blocked = spawnSync("sh", [hook, "origin", "url"], { cwd, encoding: "utf8", input: "refs/heads/x 1111 refs/heads/main 0000\n" });
+  assert.equal(blocked.status, 1);
+  assert.doesNotMatch(blocked.stderr, /ALLOW_MAIN_PUSH/);
 });
