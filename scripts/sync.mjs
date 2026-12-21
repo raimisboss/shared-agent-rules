@@ -39,8 +39,8 @@ try {
   console.error(`Can't read the manifest ${manifestPath}: ${err.message}`);
   process.exit(2);
 }
-if (!Array.isArray(manifest?.repos) || manifest.repos.some((e) => !e || typeof e.repo !== "string" || !Array.isArray(e.blocks))) {
-  console.error(`The manifest ${manifestPath} needs a "repos" list, each entry with a "repo" name and a "blocks" list.`);
+if (!Array.isArray(manifest?.repos) || manifest.repos.some((e) => !e || typeof e.repo !== "string" || !/^[^/\s]+\/[^/\s]+$/.test(e.repo) || !Array.isArray(e.blocks) || (e.dirs !== undefined && (!Array.isArray(e.dirs) || e.dirs.some((d) => typeof d !== "string"))))) {
+  console.error(`The manifest ${manifestPath} needs a "repos" list, each entry with a "repo" name in owner/name form, a "blocks" list and, optionally, a "dirs" list of folder names.`);
   process.exit(2);
 }
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

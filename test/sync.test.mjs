@@ -72,13 +72,15 @@ test("a missing repository or block is a configuration error", () => {
   assert.equal(run("--check").status, 2);
   writeFileSync(join(root, "manifest.json"), "{ not json");
   assert.equal(run("--check").status, 2);
-  for (const bad of ["{}", "null", '{"repos":[{"repo":"example-org/app"}]}']) {
+  for (const bad of ["{}", "null", '{"repos":[{"repo":"example-org/app"}]}', '{"repos":[{"blocks":[]}]}',
+    '{"repos":[{"repo":"app","blocks":[]}]}', '{"repos":[{"repo":"example-org/app","blocks":[],"dirs":5}]}']) {
     writeFileSync(join(root, "manifest.json"), bad);
     assert.equal(run("--check").status, 2, bad);
     assert.equal(run("--write").status, 2, bad);
   }
   rmSync(join(root, "manifest.json"));
   assert.equal(run("--check").status, 2);
+  assert.equal(run("--write").status, 2);
   assert.ok(existsSync(shared));
 });
 
