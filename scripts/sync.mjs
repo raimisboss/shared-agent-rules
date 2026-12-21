@@ -32,7 +32,17 @@ const manifestIndex = args.indexOf("--manifest");
 const manifestPath = manifestIndex >= 0 ? resolve(args[manifestIndex + 1] ?? "") : join(here, "manifest.json");
 const sharedIndex = args.indexOf("--shared");
 const sharedDir = sharedIndex >= 0 ? resolve(args[sharedIndex + 1] ?? "") : join(here, "shared");
-const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+let manifest;
+try {
+  manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+} catch (err) {
+  console.error(`Can't read the manifest ${manifestPath}: ${err.message}`);
+  process.exit(2);
+}
+if (!Array.isArray(manifest?.repos) || manifest.repos.some((e) => !e || typeof e.repo !== "string" || !/^[^/\s]+\/[^/\s]+$/.test(e.repo) || !Array.isArray(e.blocks) || (e.dirs !== undefined && (!Array.isArray(e.dirs) || e.dirs.some((d) => typeof d !== "string"))))) {
+  console.error(`The manifest ${manifestPath} needs a "repos" list, each entry with a "repo" name in owner/name form, a "blocks" list and, optionally, a "dirs" list of folder names.`);
+  process.exit(2);
+}
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function region(name, body) {
