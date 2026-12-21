@@ -48,6 +48,8 @@ In each repository, a block sits between `<!-- BEGIN shared-rules:NAME -->` and 
 
 - It doesn't sandbox assistants or keep secrets away from them. For that, see [agent-cage](https://github.com/raimisboss/agent-cage).
 - The push guard runs on your machine only. Protect `main` on GitHub too, with branch protection or a ruleset where your plan allows it.
+- The push guard doesn't print its override when it blocks a push, because an assistant reads that output and could copy it. The override is documented only here and in the hook's header comment.
+- A global `core.hooksPath` stops Git running the hooks in each repository's own `.git/hooks`. The guard chains only the repository's own `pre-push` hook. Any `pre-commit`, `commit-msg` or other hook there no longer runs until you copy it into `git-hooks/` or unset the setting for that repository.
 - It doesn't write tool-specific files such as Cursor rules or Copilot instructions. Several assistants read `AGENTS.md`; check whether yours does.
 
 ## Tested with

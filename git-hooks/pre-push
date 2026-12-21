@@ -3,6 +3,8 @@
 # through pull requests. Enable it for every repository on this machine:
 #   git config --global core.hooksPath /path/to/shared-agent-rules/git-hooks
 # Override once:      ALLOW_MAIN_PUSH=1 git push ...
+#   The block message deliberately leaves this out: an AI assistant reads the hook's output
+#   and could copy the override. Keep it to the owner, in this comment and the README.
 # Allow a repository: add its absolute path to git-hooks/allow-main-push (one per line).
 
 top=$(git rev-parse --show-toplevel 2>/dev/null)
@@ -33,7 +35,6 @@ EOF2
 
 if [ "$blocked" = 1 ]; then
   echo "Push a branch and open a pull request instead." >&2
-  echo "If the owner approved this push: ALLOW_MAIN_PUSH=1 git push ..." >&2
   exit 1
 fi
 exit 0
