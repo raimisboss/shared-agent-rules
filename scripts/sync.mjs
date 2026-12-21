@@ -39,6 +39,10 @@ try {
   console.error(`Can't read the manifest ${manifestPath}: ${err.message}`);
   process.exit(2);
 }
+if (!Array.isArray(manifest?.repos) || manifest.repos.some((e) => !e || typeof e.repo !== "string" || !Array.isArray(e.blocks))) {
+  console.error(`The manifest ${manifestPath} needs a "repos" list, each entry with a "repo" name and a "blocks" list.`);
+  process.exit(2);
+}
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function region(name, body) {

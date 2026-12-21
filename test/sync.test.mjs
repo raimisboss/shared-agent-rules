@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,6 +71,13 @@ test("a missing repository or block is a configuration error", () => {
   writeFileSync(join(root, "manifest.json"), JSON.stringify({ repos: [{ repo: "example-org/app", blocks: ["nope"] }] }));
   assert.equal(run("--check").status, 2);
   writeFileSync(join(root, "manifest.json"), "{ not json");
+  assert.equal(run("--check").status, 2);
+  for (const bad of ["{}", "null", '{"repos":[{"repo":"example-org/app"}]}']) {
+    writeFileSync(join(root, "manifest.json"), bad);
+    assert.equal(run("--check").status, 2, bad);
+    assert.equal(run("--write").status, 2, bad);
+  }
+  rmSync(join(root, "manifest.json"));
   assert.equal(run("--check").status, 2);
   assert.ok(existsSync(shared));
 });
