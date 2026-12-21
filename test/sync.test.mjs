@@ -70,6 +70,8 @@ test("a missing repository or block is a configuration error", () => {
   assert.equal(run("--check").status, 2);
   writeFileSync(join(root, "manifest.json"), JSON.stringify({ repos: [{ repo: "example-org/app", blocks: ["nope"] }] }));
   assert.equal(run("--check").status, 2);
+  writeFileSync(join(root, "manifest.json"), "{ not json");
+  assert.equal(run("--check").status, 2);
   assert.ok(existsSync(shared));
 });
 

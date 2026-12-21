@@ -11,5 +11,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Example security workflow (secret scan and dependency audit) and Dependabot configuration.
 
 ### Changed
-- `git-hooks/pre-push` no longer prints the `ALLOW_MAIN_PUSH=1` override when it blocks a push, so an AI assistant reading the output isn't shown how to get past it. The override still works and is documented in the hook's header comment and the README.
-- README: "What it does not do" now explains that a global `core.hooksPath` stops Git running other hooks in each repository's `.git/hooks`.
+- `git-hooks/pre-push` no longer prints its override command when it blocks a push, so an AI assistant reading the output isn't shown how to get past it. The override still works and is documented in the hook's header comment and the README.
+- README: "What it does not do" now explains that a global `core.hooksPath` stops Git running other hooks in each repository's `.git/hooks`, and how to use a repository's own hooks instead.
+
+### Fixed
+- `scripts/sync.mjs` exits with 2 (configuration error) when the manifest is missing or isn't valid JSON. It used to crash with exit 1, which looked like drift.

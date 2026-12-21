@@ -32,7 +32,13 @@ const manifestIndex = args.indexOf("--manifest");
 const manifestPath = manifestIndex >= 0 ? resolve(args[manifestIndex + 1] ?? "") : join(here, "manifest.json");
 const sharedIndex = args.indexOf("--shared");
 const sharedDir = sharedIndex >= 0 ? resolve(args[sharedIndex + 1] ?? "") : join(here, "shared");
-const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+let manifest;
+try {
+  manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+} catch (err) {
+  console.error(`Can't read the manifest ${manifestPath}: ${err.message}`);
+  process.exit(2);
+}
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function region(name, body) {
