@@ -9,6 +9,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Three shared blocks: `common`, `how-to-work` and `changelog-releases`.
 - `git-hooks/pre-push`: blocks pushes to `main` and `master`.
 - Example security workflow (secret scan and dependency audit) and Dependabot configuration.
+- `.github/workflows/security.yml`: this repository now runs the gitleaks secret scan on its own full history, on every push and pull request.
 
 ### Changed
 - README: "What it does not do" now says that the drift check runs only when someone runs it, and that a secret on any branch fails the example secret scan on every pull request until the secret is changed and the branch is deleted or rewritten.
